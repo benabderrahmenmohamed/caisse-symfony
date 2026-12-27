@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Categories | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Categories</h1>
+        <a class="button" href="{{ path('admin_category_new') }}">Add a category</a>
+    </div>
+
+    <table>
+        <tr><th>Title</th><th>Description</th><th></th></tr>
+        {% for category in categories %}
+            <tr>
+                <td>{{ category.title }}</td>
+                <td>{{ category.description }}</td>
+                <td class="actions">
+                    <a href="{{ path('admin_category_edit', {'id': category.id}) }}" aria-label="Edit {{ category.title }}">Edit</a>
+                    {% include 'partials/_delete.html.twig' with {'url': path('admin_category_delete', {'id': category.id}), 'name': category.title} %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No category yet.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

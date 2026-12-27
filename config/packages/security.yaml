@@ -1,0 +1,73 @@
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # The users are in our database, and we find them with their username
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|css|images|js)/)
+            security: false
+
+        # Symfony checks the username and the password, then Lexik answers with the token
+        login:
+            pattern: ^/api/login$
+            stateless: true
+            provider: app_user_provider
+            json_login:
+                check_path: /api/login
+                success_handler: lexik_jwt_authentication.handler.authentication_success
+                failure_handler: lexik_jwt_authentication.handler.authentication_failure
+
+        # All the other requests: the token is in "Authorization: Bearer <token>"
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: app_user_provider
+            jwt: ~
+
+        # The pages (Twig): a login form, and Symfony remembers the user in the session
+        main:
+            lazy: true
+            provider: app_user_provider
+            custom_authenticator: App\Security\UserAuthenticator
+            logout:
+                path: app_logout
+                target: app_login
+
+    # Symfony uses only the FIRST line that matches, so the order is important
+    access_control:
+        - { path: ^/api/login$, roles: PUBLIC_ACCESS }
+        # The users: only the admin, even to read
+        - { path: ^/api/users, roles: ROLE_ADMIN }
+        # Any logged-in user can read the rest
+        - { path: ^/api, methods: [GET], roles: IS_AUTHENTICATED_FULLY }
+        # To create, change and delete
+        - { path: ^/api/(categories|products|tables), roles: ROLE_ADMIN }
+        - { path: ^/api/orders, roles: ROLE_WAITER }
+        - { path: ^/api/(payments|cash-sessions), roles: [ROLE_WAITER, ROLE_CASHIER] }
+        - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
+        # The pages
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        # Everybody can read the orders, only a waiter can change them
+        - { path: ^/orders, methods: [POST], roles: ROLE_WAITER }
+        # Everybody can read the cash sessions, a waiter or a cashier can use them and take payments
+        - { path: ^/(payments|cash-sessions/new), roles: [ROLE_WAITER, ROLE_CASHIER] }
+        - { path: ^/cash-sessions, methods: [POST], roles: [ROLE_WAITER, ROLE_CASHIER] }
+        - { path: ^/, roles: IS_AUTHENTICATED_FULLY }
+
+when@test:
+    security:
+        password_hashers:
+            # A slow hash is safer, but in the tests we want a fast one
+            Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface:
+                algorithm: auto
+                cost: 4 # Lowest possible value for bcrypt
+                time_cost: 3 # Lowest possible value for argon
+                memory_cost: 10 # Lowest possible value for argon

@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tables | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Tables</h1>
+        <a class="button" href="{{ path('admin_table_new') }}">Add a table</a>
+    </div>
+
+    <table>
+        <tr><th>Number</th><th>Seats</th><th></th></tr>
+        {% for table in tables %}
+            <tr>
+                <td>{{ table.number }}</td>
+                <td>{{ table.seats }}</td>
+                <td class="actions">
+                    <a href="{{ path('admin_table_edit', {'id': table.id}) }}" aria-label="Edit table {{ table.number }}">Edit</a>
+                    {% include 'partials/_delete.html.twig' with {'url': path('admin_table_delete', {'id': table.id}), 'name': 'table ' ~ table.number} %}
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No table yet.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

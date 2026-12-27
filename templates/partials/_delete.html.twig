@@ -1,0 +1,5 @@
+{# A form and not a link: a link could delete by accident, or from another site #}
+<form method="post" action="{{ url }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete') }}">
+    <button class="delete" type="submit" aria-label="Delete {{ name }}">Delete</button>
+</form>

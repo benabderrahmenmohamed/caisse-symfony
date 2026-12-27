@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Orders | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Orders</h1>
+    </div>
+
+    <table>
+        <tr><th>Table</th><th>Seats</th><th>Total</th><th></th></tr>
+        {% for table in tables|sort((a, b) => a.number <=> b.number) %}
+            {% set order = openOrders[table.id] ?? null %}
+            <tr>
+                <td>{{ table.number }}</td>
+                <td>{{ table.seats }}</td>
+                {% if order %}
+                    <td class="price">{{ order.total }}</td>
+                    <td class="actions">
+                        <a href="{{ path('order_page_show', {'id': order.id}) }}" aria-label="See the order of table {{ table.number }}">See the order</a>
+                    </td>
+                {% else %}
+                    <td class="note">free</td>
+                    <td class="actions">
+                        {% if is_granted('ROLE_WAITER') %}
+                            <form method="post" action="{{ path('order_page_open', {'tableId': table.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('order') }}">
+                                <button class="link" type="submit" aria-label="Open an order for table {{ table.number }}">Open an order</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                {% endif %}
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No table yet. The admin must create the tables first.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

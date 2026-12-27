@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Café register{% endblock %}</title>
+        <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    </head>
+    <body>
+        {% include 'partials/_navbar.html.twig' %}
+
+        <main class="container">
+            {# The messages of addFlash(): we see them only once #}
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <p class="message {{ type }}" role="status">{{ message }}</p>
+                {% endfor %}
+            {% endfor %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        {% include 'partials/_footer.html.twig' %}
+    </body>
+</html>

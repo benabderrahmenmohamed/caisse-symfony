@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Products | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Products</h1>
+        <a class="button" href="{{ path('admin_product_new') }}">Add a product</a>
+    </div>
+
+    {% for category in categories %}
+        <h2>{{ category.title }}</h2>
+
+        <ul class="menu">
+            {% for product in category.products %}
+                <li>
+                    <span>{{ product.name }}</span>
+                    {% if product.description %}<span class="note">{{ product.description }}</span>{% endif %}
+                    {% if not product.available %}<strong class="note">(not available)</strong>{% endif %}
+                    <span class="dots"></span>
+                    <span class="price">{{ product.price }}</span>
+                    <span class="actions">
+                        <a href="{{ path('admin_product_edit', {'id': product.id}) }}" aria-label="Edit {{ product.name }}">Edit</a>
+                        {% include 'partials/_delete.html.twig' with {'url': path('admin_product_delete', {'id': product.id}), 'name': product.name} %}
+                    </span>
+                </li>
+            {% else %}
+                <li class="note">No product in this category.</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>The menu is empty. <a href="{{ path('admin_category_new') }}">Create a category</a> first, then add its products.</p>
+    {% endfor %}
+{% endblock %}

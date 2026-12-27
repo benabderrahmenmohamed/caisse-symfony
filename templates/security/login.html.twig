@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Log in | Café register{% endblock %}
+
+{% block content %}
+    <form class="form" method="post" action="{{ path('app_login') }}">
+        <h1>Log in</h1>
+
+        {% if error %}
+            <p class="message error" role="alert">{{ error.messageKey }}</p>
+        {% endif %}
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" value="{{ last_username }}" autocomplete="username" required autofocus>
+
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+        {# A secret number: it proves that the form comes from our site #}
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+
+        <button type="submit">Log in</button>
+    </form>
+{% endblock %}

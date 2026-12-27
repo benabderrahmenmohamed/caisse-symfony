@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cash session {{ session.id }} | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Cash session of {{ session.user.username }}</h1>
+    </div>
+
+    <p class="note">
+        Opened on {{ session.openedAt|date('d/m/Y H:i') }},
+        {{ session.closedAt ? 'closed on ' ~ session.closedAt|date('d/m/Y H:i') : 'still open' }}
+    </p>
+
+    <h2>Payments</h2>
+    <ul class="menu">
+        {% for payment in session.payments %}
+            <li>
+                <a href="{{ path('order_page_show', {'id': payment.order.id}) }}">Order {{ payment.order.id }}</a>
+                <span class="note">{{ payment.type }}</span>
+                <span class="dots"></span>
+                <span class="price">{{ payment.amount }}</span>
+            </li>
+        {% else %}
+            <li class="note">No payment in this session.</li>
+        {% endfor %}
+    </ul>
+
+    {# The card payments are not in the drawer #}
+    <h2>Money in the drawer</h2>
+    <ul class="menu drawer">
+        <li>
+            <span>At the start</span>
+            <span class="dots"></span>
+            <span class="price">{{ session.openingAmount }}</span>
+        </li>
+        <li>
+            <span>Expected (start + cash payments)</span>
+            <span class="dots"></span>
+            <span class="price">{{ session.expectedAmount }}</span>
+        </li>
+        {% if session.closedAt %}
+            <li>
+                <span>Counted</span>
+                <span class="dots"></span>
+                <span class="price">{{ session.countedAmount }}</span>
+            </li>
+        {% endif %}
+    </ul>
+
+    {% if session.closedAt %}
+        <p class="total">
+            Difference <strong>{{ session.difference }}</strong>
+            {% if session.difference < 0 %}<span class="note">money is missing</span>{% endif %}
+            {% if session.difference > 0 %}<span class="note">too much money</span>{% endif %}
+        </p>
+    {% elseif session.user.id == app.user.id %}
+        {{ form_start(form, {'attr': {'class': 'form'}}) }}
+            <h2>Close the session</h2>
+            {{ form_widget(form) }}
+            <button type="submit">Close</button>
+        {{ form_end(form) }}
+    {% endif %}
+
+    <p><a href="{{ path('cash_session_page_list') }}">Back to the cash sessions</a></p>
+{% endblock %}

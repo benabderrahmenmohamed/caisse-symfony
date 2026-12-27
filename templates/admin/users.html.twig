@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Users | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Users</h1>
+        <a class="button" href="{{ path('admin_user_new') }}">Add a user</a>
+    </div>
+
+    <table>
+        <tr><th>Username</th><th>Email</th><th>Roles</th><th></th></tr>
+        {% for user in users %}
+            <tr>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                {# "ROLE_WAITER" becomes "Waiter" #}
+                <td>{% for role in user.roles %}{{ role|replace({'ROLE_': ''})|capitalize }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                <td class="actions">
+                    <a href="{{ path('admin_user_edit', {'id': user.id}) }}" aria-label="Edit {{ user.username }}">Edit</a>
+                    {% include 'partials/_delete.html.twig' with {'url': path('admin_user_delete', {'id': user.id}), 'name': user.username} %}
+                </td>
+            </tr>
+        {% endfor %}
+    </table>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% set current = app.request.attributes.get('_route') %}
+
+<nav class="navbar" aria-label="Main">
+    <a class="brand" href="{{ path('homepage') }}">Café register</a>
+
+    {% if app.user %}
+        <a href="{{ path('order_page_list') }}" {% if current starts with 'order_page' or current starts with 'payment_page' %}aria-current="true"{% endif %}>Orders</a>
+        <a href="{{ path('cash_session_page_list') }}" {% if current starts with 'cash_session_page' %}aria-current="true"{% endif %}>Cash sessions</a>
+    {% endif %}
+
+    {% if is_granted('ROLE_ADMIN') %}
+        <a href="{{ path('admin_product_list') }}" {% if current starts with 'admin_product' %}aria-current="true"{% endif %}>Products</a>
+        <a href="{{ path('admin_category_list') }}" {% if current starts with 'admin_category' %}aria-current="true"{% endif %}>Categories</a>
+        <a href="{{ path('admin_table_list') }}" {% if current starts with 'admin_table' %}aria-current="true"{% endif %}>Tables</a>
+        <a href="{{ path('admin_user_list') }}" {% if current starts with 'admin_user' %}aria-current="true"{% endif %}>Users</a>
+    {% endif %}
+
+    {% if app.user %}
+        <span class="user">{{ app.user.username }}</span>
+        <a href="{{ path('app_logout') }}">Log out</a>
+    {% endif %}
+</nav>

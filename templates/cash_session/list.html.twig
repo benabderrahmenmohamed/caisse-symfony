@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Cash sessions | Café register{% endblock %}
+
+{% block content %}
+    {# My open session: closedAt is null #}
+    {% set mine = sessions|filter(s => s.user.id == app.user.id and s.closedAt is null)|first %}
+
+    <div class="title">
+        <h1>Cash sessions</h1>
+
+        {% if mine %}
+            <a class="button" href="{{ path('cash_session_page_show', {'id': mine.id}) }}">My open session</a>
+        {% elseif is_granted('ROLE_WAITER') or is_granted('ROLE_CASHIER') %}
+            <a class="button" href="{{ path('cash_session_page_new') }}">Open a cash session</a>
+        {% endif %}
+    </div>
+
+    <table>
+        <tr><th>User</th><th>Opened</th><th>Difference</th><th></th></tr>
+        {# The newest session first #}
+        {% for session in sessions|reverse %}
+            <tr>
+                <td>{{ session.user.username }}</td>
+                <td>{{ session.openedAt|date('d/m/Y H:i') }}</td>
+                {% if session.closedAt %}
+                    <td class="price">{{ session.difference }}</td>
+                {% else %}
+                    <td class="note">open</td>
+                {% endif %}
+                <td class="actions">
+                    <a href="{{ path('cash_session_page_show', {'id': session.id}) }}" aria-label="See session {{ session.id }}">See</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4">No cash session yet.</td></tr>
+        {% endfor %}
+    </table>
+{% endblock %}

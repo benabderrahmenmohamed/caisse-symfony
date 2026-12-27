@@ -1,0 +1,25 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Home | Café register{% endblock %}
+
+{% block content %}
+    <div class="title">
+        <h1>Hello {{ app.user.username }}</h1>
+    </div>
+
+    {# A user can have several roles, so we use several "if" #}
+    {% if is_granted('ROLE_ADMIN') %}
+        <h2>Admin</h2>
+        <p>You prepare the café: the menu, the tables and the users.</p>
+    {% endif %}
+
+    {% if is_granted('ROLE_WAITER') %}
+        <h2>Waiter</h2>
+        <p>You take the orders and the payments, with your own cash session.</p>
+    {% endif %}
+
+    {% if is_granted('ROLE_CASHIER') %}
+        <h2>Cashier</h2>
+        <p>You take the payments, with your own cash session.</p>
+    {% endif %}
+{% endblock %}

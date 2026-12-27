@@ -1,0 +1,16 @@
+{# The same page for all the simple forms: a title, the fields and "Save" #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ title }} | Café register{% endblock %}
+
+{% block content %}
+    {{ form_start(form, {'attr': {'class': 'form'}}) }}
+        <h1>{{ title }}</h1>
+
+        {# All the fields, with their labels and their errors #}
+        {{ form_widget(form) }}
+
+        <button type="submit">Save</button>
+        <a href="{{ back }}">Cancel</a>
+    {{ form_end(form) }}
+{% endblock %}

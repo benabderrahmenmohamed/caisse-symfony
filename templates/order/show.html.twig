@@ -1,0 +1,83 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Table {{ order.cafeTable.number }} | Café register{% endblock %}
+
+{% block content %}
+    {# What this user can do. The service checks the rules again. #}
+    {% set canAdd = is_granted('ROLE_WAITER') and order.status.value == 'OPEN' %}
+    {% set canRemove = canAdd and order.payments is empty %}
+    {% set canPay = (is_granted('ROLE_WAITER') or is_granted('ROLE_CASHIER')) and order.status.value == 'OPEN' and order.items is not empty %}
+
+    <div class="title">
+        <h1>Table {{ order.cafeTable.number }}</h1>
+
+        {% if canRemove %}
+            <form method="post" action="{{ path('order_page_cancel', {'id': order.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('order') }}">
+                <button class="delete" type="submit">Cancel the order</button>
+            </form>
+        {% endif %}
+    </div>
+
+    <p class="note">Order {{ order.id }}, {{ order.status.value }}, opened by {{ order.waiter }} on {{ order.date|date('d/m/Y H:i') }}</p>
+
+    <ul class="menu">
+        {% for item in order.items %}
+            <li>
+                <span>{{ item.quantity }} x {{ item.product.name }}</span>
+                <span class="note">{{ item.unitPrice }}</span>
+                <span class="dots"></span>
+                <span class="price">{{ item.lineTotal }}</span>
+                {% if canRemove %}
+                    <span class="actions">
+                        {% include 'partials/_delete.html.twig' with {'url': path('order_page_remove_item', {'id': order.id, 'itemId': item.id}), 'name': item.product.name} %}
+                    </span>
+                {% endif %}
+            </li>
+        {% else %}
+            <li class="note">No product in this order.</li>
+        {% endfor %}
+    </ul>
+
+    <p class="total">Total <strong>{{ order.total }}</strong></p>
+
+    {% if order.payments is not empty %}
+        <h2>Payments</h2>
+        <ul class="menu payments">
+            {% for payment in order.payments %}
+                <li>
+                    <span>{{ payment.type }}</span>
+                    {% if payment.type == 'CASH' %}
+                        <span class="note">given {{ payment.amountGiven }}, change {{ payment.changeReturned }}</span>
+                    {% else %}
+                        <span class="note">{{ payment.authorizationNumber }}</span>
+                    {% endif %}
+                    <span class="dots"></span>
+                    <span class="price">{{ payment.amount }}</span>
+                </li>
+            {% endfor %}
+            <li>
+                <strong>Left to pay</strong>
+                <span class="dots"></span>
+                <span class="price">{{ order.restAmount }}</span>
+            </li>
+        </ul>
+    {% endif %}
+
+    {% if canPay %}
+        <p class="pay">
+            <a class="button" href="{{ path('payment_page_new', {'type': 'cash', 'orderId': order.id}) }}">Pay by cash</a>
+            <a class="button" href="{{ path('payment_page_new', {'type': 'card', 'orderId': order.id}) }}">Pay by card</a>
+        </p>
+    {% endif %}
+
+    {% if canAdd %}
+        {{ form_start(form, {'attr': {'class': 'form'}}) }}
+            <h2>Add a product</h2>
+            {{ form_widget(form) }}
+            <button type="submit">Add</button>
+        {{ form_end(form) }}
+    {% endif %}
+
+    <p><a href="{{ path('order_page_list') }}">Back to the tables</a></p>
+{% endblock %}
